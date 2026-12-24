@@ -1,0 +1,14 @@
+name: terraform-apply
+description: Apply the plan file created by terraform-plan
+
+inputs:
+  working-directory:
+    required: true
+    description: Directory that holds the Terraform stack
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: terraform apply -input=false -auto-approve tfplan

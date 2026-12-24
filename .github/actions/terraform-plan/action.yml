@@ -1,0 +1,31 @@
+name: terraform-plan
+description: Run terraform plan, save the plan file and keep a readable copy of the output
+
+inputs:
+  working-directory:
+    required: true
+    description: Directory that holds the Terraform stack
+  vars-json:
+    required: false
+    default: '{}'
+    description: JSON object of non-secret variables, written to an auto.tfvars.json file
+  plan-args:
+    required: false
+    default: ''
+    description: Extra arguments for terraform plan, for example -refresh=false
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        VARS_JSON: ${{ inputs.vars-json }}
+      run: printf '%s' "$VARS_JSON" > pipeline.auto.tfvars.json
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PLAN_ARGS: ${{ inputs.plan-args }}
+      run: |
+        # shellcheck disable=SC2086
+        terraform plan -input=false -no-color -out=tfplan $PLAN_ARGS 2>&1 | tee plan.txt
