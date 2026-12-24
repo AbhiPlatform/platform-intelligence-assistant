@@ -6,7 +6,7 @@ resource "azuread_service_principal" "this" {
   client_id = azuread_application.this.client_id
 }
 
-resource "azuread_federated_identity_credential" "this" {
+resource "azuread_application_federated_identity_credential" "this" {
 
   for_each = {
     main = "repo:AbhiPlatform/platform-intelligence-assistant:ref:refs/heads/main"
@@ -20,14 +20,23 @@ resource "azuread_federated_identity_credential" "this" {
   audiences      = ["api://AzureADTokenExchange"]
 }
 
-resource "azuread_role_assignment" "github_iac_state" {
-  object_id            = azuread_service_principal.this.object_id
-  role_definition_name = "storage blob data contributor"
-  scope                = azuread_service_principal.this.id
+resource "azurerm_role_assignment" "github_iac_state" {
+  scope                = azurerm_storage_account.this.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azuread_service_principal.this.object_id
+  principal_type       = "ServicePrincipal"
 }
 
-resource "azuread_role_assignment" "github_iac_rbac_admin" {
-  object_id            = azuread_service_principal.this.object_id
-  role_definition_name = "storage blob data reader"
-  scope                = azuread_service_principal.this.id
+resource "azurerm_role_assignment" "github_iac_contributor" {
+  scope                = azurerm_resource_group.app.id
+  role_definition_name = "Contributor"
+  principal_id         = azuread_service_principal.this.object_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "github_iac_rbac_admin" {
+  scope                = azurerm_resource_group.app.id
+  role_definition_name = "Role Based Access Control Administrator"
+  principal_id         = azuread_service_principal.this.object_id
+  principal_type       = "ServicePrincipal"
 }

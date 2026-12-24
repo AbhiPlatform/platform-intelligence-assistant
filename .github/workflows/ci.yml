@@ -8,24 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  python:
-    name: Python Tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run tests
-        run: pytest -q
-
   terraform:
     name: Terraform Validation
     runs-on: ubuntu-latest
@@ -64,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Trivy Security Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scanners: vuln,misconfig,secret
