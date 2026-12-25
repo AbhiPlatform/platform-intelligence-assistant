@@ -1,10 +1,86 @@
-# platform-intelligence-assistant
+# Platform Intelligence Assistant
 
-A Foundry prompt agent that answers questions about an existing Azure Databricks workspace using Genie One MCP and system tables. Users interact through Foundry Playground; no custom UI or Databricks workspace is deployed.
+A conversational assistant for exploring operational data in an existing Azure Databricks workspace. It uses Microsoft Foundry and Databricks Genie One MCP to answer natural-language questions about jobs, queries and compute.
+
+The project connects to an existing workspace; it does not create one. Foundry Playground provides the interface, so there is no separate front end or application server.
+
+## What can you ask?
+
+- Why are Databricks jobs failing?
+- Which compute resources or warehouses are being used?
+- Give me an overview of job and query activity.
+
+Answers depend on the data available to the integration service principal and Genie. The agent is instructed to identify the source, report errors and avoid unsupported conclusions; generated answers should still be checked.
+
+## Architecture
+
+```text
+                         Question / answer
+Platform administrator <------------------> Foundry Playground
+                                                    |
+                                                    v
+                                      Foundry prompt agent + model
+                                                    |
+                                      MCP connection (OAuth)
+                                                    |
+                                                    v
+                              Databricks Genie One MCP service
+                                                    |
+                                                    v
+                              Existing Databricks system tables
+                              (Unity Catalog permissions)
+
+GitHub Actions --OIDC--> Terraform --creates--> Foundry, Key Vault
+                            |                    and MCP connection
+                            +--> Azure Storage (Terraform state)
+
+Key Vault stores the Databricks OAuth secret used by the connection.
+```
+
+The Key Vault secret is read when the connection is provisioned. Foundry stores the shared credential in the project connection and uses it to authenticate to Databricks.
+
+## How a question is answered
+
+1. An authorized user opens the agent in Foundry Playground and asks a question.
+2. The Foundry agent calls Genie One MCP through the configured project connection. The connection authenticates as a Databricks service principal.
+3. Genie uses the workspace's governed data and returns a response. Unity Catalog permissions determine what the service principal can access.
+4. The agent explains the returned information or reports that the tool failed or found no data.
+
+Agent users do not need direct access to the Databricks system tables. They share the service principal's access, however, and can see data returned using its permissions. Databricks does not identify which individual user asked the question. Review existing grants separately: neither the prompt nor the tool allowlist alone guarantees read-only access.
+
+## Technology
+
+| Component | Purpose |
+|---|---|
+| Microsoft Foundry | Hosts the prompt agent, model deployment and Playground |
+| Databricks Genie One MCP | Connects the agent to governed Databricks data |
+| Unity Catalog | Controls the service principal's data and MCP permissions |
+| Azure Key Vault | Stores the Databricks OAuth secret |
+| Terraform and Azure Storage | Provision resources and store deployment state |
+| GitHub Actions and Entra ID | Run checks and authenticate deployments using OIDC |
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `agent/` | Registers the prompt agent and can run a test question |
+| `platform/bootstrap/` | State storage, resource groups and GitHub deployment identity |
+| `platform/infra/` | Foundry, model deployment, Key Vault and Entra access |
+| `platform/integration/` | Databricks MCP connection and administrator grant instructions |
+| `.github/workflows/` | Validation and Terraform workflows |
+| `tests/` | Agent unit tests |
+
+## Setup overview
+
+For a new deployment, complete [bootstrap](#bootstrap), deploy the [infra stack](#infra-stack), then [connect Databricks](#connect-databricks) and [register the agent](#register-and-use-the-agent). An existing deployment should reuse its current resources and Terraform state rather than bootstrap them again.
+
+Integration deployment is **manual**: review a plan, then explicitly dispatch an apply. Infra changes under `platform/infra` are applied automatically on pushes to `main`.
+
+The connection uses a Foundry preview authentication feature. Terraform and agent tests validate the configuration and code, but a live Databricks connection and conversation have not yet been verified end to end.
 
 ## Bootstrap
 
-Confirm `subscription_id` in `platform/bootstrap/main.tf` is the intended Azure subscription. Pick a globally unique storage account name (3 to 24 lowercase letters and digits), then run the first apply locally:
+For a new deployment only, confirm `subscription_id` in `platform/bootstrap/main.tf` is the intended Azure subscription. Pick a globally unique storage account name (3 to 24 lowercase letters and digits), then run the first apply locally:
 
 ```powershell
 cd platform\bootstrap
@@ -14,6 +90,8 @@ terraform apply -var "state_storage_account_name=platformstate1" -var "tags={}"
 ```
 
 This creates the state storage account and the `iac-data-assistant` GitHub identity. Both `main` and pull requests in this repository can use that identity, so restrict workflow changes to trusted contributors.
+
+If these resources already exist, locate and use their existing bootstrap state. The numeric-subject GitHub OIDC credentials were created directly in Entra and are not represented in this Terraform configuration; reconcile their configuration and state before managing them with Terraform. Do not apply a plan that proposes recreating existing bootstrap resources.
 
 ### Move bootstrap state into Azure
 
