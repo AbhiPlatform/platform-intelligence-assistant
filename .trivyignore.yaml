@@ -1,0 +1,21 @@
+# Trivy exceptions. Syntax: https://trivy.dev/latest/docs/configuration/filtering/#trivyignoreyaml
+# Each entry expires so it gets reviewed; the scan fails again after the expiry date.
+
+misconfigurations:
+  - id: AVD-AZU-0012
+    paths:
+      - platform/bootstrap/storage.tf
+    statement: >-
+      The Terraform state account stays reachable from the internet so GitHub-hosted runners can
+      use it. Access needs Entra ID authentication and RBAC, and shared keys are not used.
+      Restrict it once a self-hosted runner on a private network is available.
+    expired_at: 2027-03-25
+
+  - id: AVD-AZU-0013
+    paths:
+      - platform/infra/key-vault.tf
+    statement: >-
+      The Key Vault stays reachable from the internet so GitHub-hosted runners can read the
+      Databricks client secret during deployment. Access is RBAC only, with no access policies.
+      Restrict it once a self-hosted runner on a private network is available.
+    expired_at: 2027-03-25

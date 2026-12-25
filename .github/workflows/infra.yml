@@ -1,0 +1,35 @@
+name: infra
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'platform/infra/**'
+      - '.github/workflows/infra.yml'
+      - '.github/workflows/terraform.yml'
+      - '.github/actions/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'platform/infra/**'
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  run:
+    # Runs once the GitHub variables exist, and never for forks (no OIDC or write token there).
+    if: >-
+      vars.AZURE_CLIENT_ID != '' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    uses: ./.github/workflows/terraform.yml
+    with:
+      TF_WORKING_DIR: platform/infra
+      TF_APPLY: true
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}

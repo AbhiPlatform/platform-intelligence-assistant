@@ -1,0 +1,18 @@
+name: terraform-init
+description: Install Terraform and initialise a stack against its configured backend
+
+inputs:
+  working-directory:
+    required: true
+    description: Directory that holds the Terraform stack
+
+runs:
+  using: composite
+  steps:
+    # The wrapper changes terraform's output, which tfcmt needs to read unchanged.
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_wrapper: false
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: terraform init -input=false -no-color

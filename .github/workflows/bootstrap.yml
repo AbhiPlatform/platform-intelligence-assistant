@@ -1,0 +1,33 @@
+name: bootstrap
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'platform/bootstrap/**'
+      - '.github/workflows/bootstrap.yml'
+      - '.github/workflows/terraform.yml'
+      - '.github/actions/**'
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan:
+    # Runs once the GitHub variables exist, and never for forks (no OIDC or write token there).
+    if: >-
+      vars.AZURE_CLIENT_ID != '' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    uses: ./.github/workflows/terraform.yml
+    with:
+      TF_WORKING_DIR: platform/bootstrap
+      # The deployment identity cannot read the state resource group or Entra objects, so skip refresh.
+      TF_PLAN_ARGS: -refresh=false
+      TF_VARS_JSON: >-
+        {"state_storage_account_name":"${{ vars.TFSTATE_SA }}","tags":{}}
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}

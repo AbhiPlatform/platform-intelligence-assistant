@@ -1,0 +1,71 @@
+name: terraform
+
+on:
+  workflow_call:
+    inputs:
+      TF_WORKING_DIR:
+        type: string
+        required: true
+      TF_PLAN_ARGS:
+        type: string
+        required: false
+        default: ''
+      TF_VARS_JSON:
+        type: string
+        required: false
+        default: '{}'
+      TF_APPLY:
+        type: boolean
+        required: false
+        default: false
+      ARM_CLIENT_ID:
+        type: string
+        required: true
+      ARM_TENANT_ID:
+        type: string
+        required: true
+      ARM_SUBSCRIPTION_ID:
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: terraform-${{ inputs.TF_WORKING_DIR }}
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ inputs.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ inputs.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ inputs.ARM_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/terraform-init
+        with:
+          working-directory: ${{ inputs.TF_WORKING_DIR }}
+
+      - name: Install tfcmt
+        if: github.event_name == 'pull_request' || (inputs.TF_APPLY && github.event_name == 'push')
+        uses: ./.github/actions/install-tfcmt
+
+      - uses: ./.github/actions/terraform-plan
+        with:
+          working-directory: ${{ inputs.TF_WORKING_DIR }}
+          vars-json: ${{ inputs.TF_VARS_JSON }}
+          plan-args: ${{ inputs.TF_PLAN_ARGS }}
+          github-token: ${{ github.token }}
+
+      - name: Apply
+        if: inputs.TF_APPLY && github.event_name != 'pull_request'
+        uses: ./.github/actions/terraform-apply
+        with:
+          working-directory: ${{ inputs.TF_WORKING_DIR }}
+          github-token: ${{ github.token }}
