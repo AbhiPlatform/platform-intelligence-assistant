@@ -22,6 +22,8 @@ def test_genie_tool_uses_workspace_and_connection():
         ("https://user@example.com", "123"),
         ("https://example.com/path", "123"),
         ("https://example.com?x=1", "123"),
+        ("https://example.com:invalid", "123"),
+        ("https://example.com:99999", "123"),
         ("https://example.com", "123&x=1"),
         ("https://example.com", ""),
     ],

@@ -1,4 +1,5 @@
--- Run as a Databricks administrator after assigning the service principal to the workspace.
+-- Optional reference: agent.setup_databricks applies these grants automatically.
+-- For manual setup, run as an administrator after assigning the principal to the workspace.
 -- Replace <service-principal-application-id> with its application ID.
 -- Enable the system schemas and allow this principal to use an appropriate SQL warehouse.
 -- Existing grants are not revoked; review them separately to maintain read-only access.
