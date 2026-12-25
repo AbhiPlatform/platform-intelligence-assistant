@@ -1,0 +1,26 @@
+name: install-tfcmt
+description: Install a pinned tfcmt release, verified against the release checksums
+
+inputs:
+  version:
+    required: false
+    default: v4.14.21
+    description: tfcmt release tag
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TFCMT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        base="https://github.com/suzuki-shunsuke/tfcmt/releases/download/${TFCMT_VERSION}"
+        archive="tfcmt_linux_amd64.tar.gz"
+        tmp="$(mktemp -d)"
+        curl -fsSL -o "${tmp}/${archive}" "${base}/${archive}"
+        curl -fsSL -o "${tmp}/checksums.txt" "${base}/tfcmt_${TFCMT_VERSION#v}_checksums.txt"
+        (cd "${tmp}" && grep " ${archive}\$" checksums.txt | sha256sum -c -)
+        tar -xzf "${tmp}/${archive}" -C "${tmp}" tfcmt
+        sudo install -m 0755 "${tmp}/tfcmt" /usr/local/bin/tfcmt
+        tfcmt --version

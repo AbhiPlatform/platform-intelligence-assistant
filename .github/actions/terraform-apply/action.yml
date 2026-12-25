@@ -1,14 +1,33 @@
 name: terraform-apply
-description: Apply the plan file created by terraform-plan
+description: Apply the plan file created by terraform-plan. On pushes the result is posted as a comment with tfcmt.
 
 inputs:
   working-directory:
     required: true
     description: Directory that holds the Terraform stack
+  github-token:
+    required: true
+    description: Token tfcmt uses to post the comment
 
 runs:
   using: composite
   steps:
-    - shell: bash
-      working-directory: ${{ inputs.working-directory }}
-      run: terraform apply -input=false -auto-approve tfplan
+    - name: Terraform apply with comment
+      if: github.event_name == 'push'
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        WORKING_DIR: ${{ inputs.working-directory }}
+        JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        tfcmt --config tfcmt.yml \
+          -var "job_url:${JOB_URL}" \
+          -var "target:${WORKING_DIR}" \
+          apply -- \
+          terraform -chdir="${WORKING_DIR}" apply -input=false -no-color tfplan
+    - name: Terraform apply
+      if: github.event_name != 'push'
+      shell: bash
+      env:
+        WORKING_DIR: ${{ inputs.working-directory }}
+      run: terraform -chdir="${WORKING_DIR}" apply -input=false -no-color tfplan

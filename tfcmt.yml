@@ -1,0 +1,90 @@
+# Lets -patch find and update the earlier comment for the same stack.
+embedded_var_names:
+  - target
+templates:
+  plan_title: |
+    ### {{if eq .ExitCode 1}}:x: {{end}}terraform plan{{if .Vars.target}} for {{.Vars.target}}{{end}} ([details]({{.Vars.job_url}}))
+  apply_title: |
+    ### :{{if eq .ExitCode 0}}white_check_mark{{else}}x{{end}}: terraform apply{{if .Vars.target}} for {{.Vars.target}}{{end}} ([details]({{.Vars.job_url}}))
+  deletion_warning: |
+    {{if .HasDestroy}}
+    :warning: This plan contains resources that will be destroyed. Please verify that this is intentional.
+    {{end}}
+  changed_result: |
+    {{if .ChangedResult}}
+    <details><summary>Terraform will perform the following actions</summary>
+    {{wrapCode .ChangedResult}}
+    </details>
+    {{end}}
+  change_outside_terraform: |
+    {{if .ChangeOutsideTerraform}}
+    <details><summary>Changes made outside of Terraform since the last "terraform apply"</summary>
+    {{wrapCode .ChangeOutsideTerraform}}
+    </details>
+    {{end}}
+  updated_resources: |
+    {{if .CreatedResources}}
+    * Create
+    {{- range .CreatedResources}}
+      * `{{avoidHTMLEscape .}}`
+    {{- end}}{{end}}{{if .UpdatedResources}}
+    * Update
+    {{- range .UpdatedResources}}
+      * `{{avoidHTMLEscape .}}`
+    {{- end}}{{end}}{{if .DeletedResources}}
+    * Destroy
+    {{- range .DeletedResources}}
+      * `{{avoidHTMLEscape .}}`
+    {{- end}}{{end}}{{if .ReplacedResources}}
+    * Replace
+    {{- range .ReplacedResources}}
+      * `{{avoidHTMLEscape .}}`
+    {{- end}}{{end}}
+terraform:
+  plan:
+    disable_label: true
+    when_no_changes:
+      disable_comment: true
+    template: |
+      {{template "plan_title" .}}
+
+      {{template "deletion_warning" .}}
+      {{template "result" .}}
+      {{template "updated_resources" .}}
+
+      {{template "changed_result" .}}
+      {{template "change_outside_terraform" .}}
+      {{template "warning" .}}
+      {{template "error_messages" .}}
+    when_parse_error:
+      template: |
+        {{template "plan_title" .}}
+
+        Tfcmt failed to parse the result of "terraform plan".
+
+        <details><summary>Output of terraform plan</summary>
+        {{wrapCode .CombinedOutput}}
+        </details>
+  apply:
+    template: |
+      {{template "apply_title" .}}
+
+      {{if ne .ExitCode 0}}{{template "guide_apply_failure" .}}{{end}}
+
+      {{template "result" .}}
+
+      <details><summary>Output of terraform apply</summary>
+      {{wrapCode .CombinedOutput}}
+      </details>
+      {{template "error_messages" .}}
+    when_parse_error:
+      template: |
+        {{template "apply_title" .}}
+
+        {{template "guide_apply_parse_error" .}}
+
+        Tfcmt failed to parse the result of "terraform apply".
+
+        <details><summary>Output of terraform apply</summary>
+        {{wrapCode .CombinedOutput}}
+        </details>

@@ -34,7 +34,7 @@ Then run `terraform init -migrate-state`, confirm the migration, and commit `bac
 
 ## Terraform plan in pull requests
 
-The **bootstrap** workflow runs `terraform plan` for changes under `platform/bootstrap` and posts the result as a pull request comment (updated on each push) and a job summary. It never applies. It skips until these GitHub variables are set, and for pull requests from forks:
+The **bootstrap** workflow runs `terraform plan` for changes under `platform/bootstrap` and posts the result as a pull request comment, using [tfcmt](https://github.com/suzuki-shunsuke/tfcmt) with the template in [tfcmt.yml](tfcmt.yml). The comment lists the resources to create, update, destroy or replace, with the full plan collapsed below, and is updated on each push. A plan with no changes posts no comment, and a failed plan posts the error. It never applies. It skips until these GitHub variables are set, and for pull requests from forks:
 
 | Variable | Value |
 |---|---|
@@ -55,4 +55,4 @@ Before the first run:
 3. Register the resource providers once, because the deployment identity cannot: `az provider register --namespace Microsoft.CognitiveServices` and `az provider register --namespace Microsoft.KeyVault`.
 4. Terraform creates the `azure-users-grp` Entra group, which needs the Microsoft Graph permission `Group.ReadWrite.All` for the GitHub identity. To avoid that, create the group yourself and set `users_group_object_id` in `variable.tf`.
 
-The **infra** workflow plans on pull requests, as a comment like bootstrap, and applies on pushes to `main`. It uses the same GitHub variables as bootstrap, except `TFSTATE_SA`. The Key Vault allows public network access, which the security scan reports as critical, like the state storage account.
+The **infra** workflow plans on pull requests, with the same comment as bootstrap, and applies on pushes to `main`, posting the apply result with the same template. It uses the same GitHub variables as bootstrap, except `TFSTATE_SA`. The Key Vault and the state storage account allow public network access so GitHub-hosted runners can reach them. The security scan reports both as critical, so they are listed as time-limited exceptions in [.trivyignore.yaml](.trivyignore.yaml). The exceptions expire on 2027-03-25, after which the scan fails again until they are reviewed or the access is restricted.
