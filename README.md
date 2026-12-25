@@ -2,6 +2,8 @@
 
 Ask questions about an existing Azure Databricks workspace in natural language. A Microsoft Foundry agent uses Databricks Genie One MCP to retrieve governed data about jobs, queries and compute.
 
+The project brings conversational investigation, governed data access and repeatable Azure deployment together without building a custom application or replacing the existing Databricks platform.
+
 ![How the assistant works](docs/high-level.svg)
 
 **Example questions**
@@ -30,6 +32,16 @@ The project connects to an **existing** Databricks workspace. It does not create
 | Terraform and Azure Storage | Provision resources and store state |
 | GitHub Actions and Entra ID | Run checks and authenticate deployments using OIDC |
 
+### Azure infrastructure design
+
+![Azure infrastructure design](docs/azure-infrastructure.svg)
+
+- **Bootstrap:** Creates the Azure resource groups, state storage and GitHub deployment identity. GitHub Actions authenticates with Entra ID using OIDC.
+- **Infrastructure:** Provisions the Foundry account and project, model deployment, Key Vault and project access for the Entra users group.
+- **Integration:** Reads the existing infra outputs and configures a Foundry connection to the existing Databricks workspace. Its Terraform state is separate from the infra state.
+- **Agent:** Registered separately with the included Python command and used through Foundry Playground.
+
+Infra changes under `platform/infra` are applied on pushes to `main`. The integration workflow is manually dispatched and defaults to a plan. Bootstrap state is local by default; locate the existing state and reconcile credentials created outside Terraform before changing bootstrap.
 
 ## Setup and use
 
@@ -51,9 +63,10 @@ The project connects to an **existing** Databricks workspace. It does not create
 
 Open `databricks-platform-operations-copilot` in Foundry Playground. To register and ask a test question from the command line, add `--question "Why are Databricks jobs failing?"` to the final command. Set `MODEL_DEPLOYMENT` if the deployed model is not named `gpt-5-mini`.
 
-## Security and limitations
+## Security and operations
 
-- Users share the service principal's Databricks access and can see the data it returns; Databricks does not identify which person asked. Review existing grants separately: the prompt alone does not enforce read-only access.
-- The secret is passed to the Foundry connection through an ephemeral Terraform value and a write-only field. Foundry stores the shared credential; rotate it in Key Vault and update `DATABRICKS_SECRET_VERSION` before rerunning the integration workflow.
-- Foundry OAuth client-credentials support for this connection is in preview. A live Databricks connection and conversation have not yet been verified end to end.
-- The state account and Key Vault allow public network access, with time-limited [security exceptions](.trivyignore.yaml). The Foundry account also permits public access and local authentication. Private networking is not included.
+- **Governed data access:** Unity Catalog grants control the data available to the shared Databricks service principal. Agent users can see its returned data; Databricks does not identify the individual who asked. Review the principal's existing grants separately, because the prompt alone does not enforce read-only access.
+- **Secret handling:** Terraform reads the Key Vault secret as an ephemeral value and sends it through a write-only field. Foundry stores the shared credential. Rotate the secret in Key Vault and update `DATABRICKS_SECRET_VERSION` before rerunning the integration workflow.
+- **Deployment controls:** GitHub Actions uses OIDC instead of a stored Azure deployment secret. Integration changes require a manual workflow run.
+- **Current validation:** Terraform validation and agent unit tests are included. The Foundry OAuth client-credentials connection is a preview feature, and a live Databricks conversation still needs end-to-end verification.
+- **Network posture:** The state account and Key Vault allow public network access under time-limited [security exceptions](.trivyignore.yaml). The Foundry account also permits public access and local authentication; private networking is not configured.
