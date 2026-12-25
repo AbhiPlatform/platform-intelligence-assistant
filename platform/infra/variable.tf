@@ -7,13 +7,13 @@ variable "project" {
 variable "model_name" {
   description = "Model to deploy in Foundry"
   type        = string
-  default     = "gpt-4o-mini"
+  default     = "gpt-5-mini"
 }
 
 variable "model_version" {
   description = "Version of the model to deploy"
   type        = string
-  default     = "2024-07-18"
+  default     = "2025-08-07"
 }
 
 variable "users_group_object_id" {
