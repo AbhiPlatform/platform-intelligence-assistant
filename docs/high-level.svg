@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="title description">
+  <title id="title">Platform Intelligence Assistant</title>
+  <desc id="description">An administrator asks a Foundry agent, which uses Databricks Genie One MCP to access governed data.</desc>
+  <rect width="1280" height="520" fill="#fff"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="#1f2d3d">Platform Intelligence Assistant</text>
+  <text x="40" y="78" font-size="14" fill="#44546a">Example: "Why are Databricks jobs failing?"</text>
+
+  <rect x="40" y="140" width="280" height="180" rx="8" fill="#fff" stroke="#6f9bd6" stroke-width="2"/>
+  <text x="60" y="175" font-size="16" font-weight="700" fill="#1f2d3d">Platform administrator</text>
+  <text x="60" y="225" font-size="14" fill="#44546a">Asks a question in</text>
+  <text x="60" y="255" font-size="14" fill="#44546a">Foundry Playground</text>
+
+  <rect x="500" y="140" width="280" height="180" rx="8" fill="#fff" stroke="#6f9bd6" stroke-width="2"/>
+  <text x="520" y="175" font-size="16" font-weight="700" fill="#1f2d3d">Microsoft Foundry agent</text>
+  <text x="520" y="225" font-size="14" fill="#44546a">Calls Genie One MCP</text>
+  <text x="520" y="255" font-size="14" fill="#44546a">Explains the result</text>
+
+  <rect x="960" y="140" width="280" height="180" rx="8" fill="#fff" stroke="#ff5c35" stroke-width="2"/>
+  <text x="980" y="175" font-size="16" font-weight="700" fill="#1f2d3d">Databricks Genie One MCP</text>
+  <text x="980" y="225" font-size="14" fill="#44546a">Jobs, queries, compute</text>
+  <text x="980" y="255" font-size="14" fill="#44546a">OAuth service principal</text>
+  <text x="980" y="285" font-size="14" fill="#44546a">Unity Catalog grants</text>
+
+  <path d="M320 230 H500" stroke="#44546a" stroke-width="3"/>
+  <path d="M780 230 H960" stroke="#44546a" stroke-width="3"/>
+  <text x="640" y="390" font-size="14" text-anchor="middle" fill="#44546a">Terraform and GitHub Actions with OIDC</text>
+</svg>
