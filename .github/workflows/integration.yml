@@ -1,0 +1,27 @@
+name: integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the generated integration plan
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  run:
+    uses: ./.github/workflows/terraform.yml
+    with:
+      TF_WORKING_DIR: platform/integration
+      TF_APPLY: ${{ inputs.apply }}
+      TF_VARS_JSON: >-
+        {"subscription_id":${{ toJSON(vars.AZURE_SUBSCRIPTION_ID) }},"databricks_host":${{ toJSON(vars.DATABRICKS_HOST) }},"databricks_workspace_id":${{ toJSON(vars.DATABRICKS_WORKSPACE_ID) }},"databricks_client_id":${{ toJSON(vars.DATABRICKS_CLIENT_ID) }},"databricks_client_secret_version":${{ toJSON(vars.DATABRICKS_SECRET_VERSION || 'v1') }}}
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
