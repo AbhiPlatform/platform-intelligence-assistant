@@ -8,7 +8,7 @@ Confirm `subscription_id` in `platform/bootstrap/main.tf` is the intended Azure 
 cd platform\bootstrap
 az login
 terraform init
-terraform apply -var "state_storage_account_name=<storage-account-name>" -var "tags={}"
+terraform apply -var "state_storage_account_name=platformstate1" -var "tags={}"
 ```
 
 This creates the state storage account and the `iac-data-assistant` GitHub identity. Both `main` and pull requests in this repository can use that identity, so restrict workflow changes to trusted contributors.
@@ -22,7 +22,7 @@ terraform {
   backend "azurerm" {
     subscription_id      = "<subscription-id>"
     resource_group_name  = "azure-tfstate-rg"
-    storage_account_name = "<storage-account-name>"
+    storage_account_name = "platformstate1"
     container_name       = "tfstate"
     key                  = "platform/bootstrap/terraform.tfstate"
     use_azuread_auth     = true
@@ -43,3 +43,16 @@ The **bootstrap** workflow runs `terraform plan` for changes under `platform/boo
 | `TFSTATE_SA` | the state storage account name |
 
 Set them only after the state has moved, otherwise the plan would list every resource as new. The plan skips refresh because the deployment identity cannot read the state resource group or Entra objects, so it shows configuration changes but not drift.
+
+## Infra stack
+
+`platform/infra` creates the Foundry account and project, the model deployment, a Key Vault, and Entra access for the agent's users. It deploys into the `azure-platform-rg` resource group that bootstrap creates, and stores state at `platform/infra/terraform.tfstate`.
+
+Before the first run:
+
+1. Set `storage_account_name` in `platform/infra/versions.tf` to the account name used for bootstrap (currently `platformstate1`).
+2. Set the people who get access in `platform/infra/locals.tf`: `group_member_object_ids` (use the agent) and `secrets_admin_object_ids` (store the Databricks client secret).
+3. Register the resource providers once, because the deployment identity cannot: `az provider register --namespace Microsoft.CognitiveServices` and `az provider register --namespace Microsoft.KeyVault`.
+4. Terraform creates the `azure-users-grp` Entra group, which needs the Microsoft Graph permission `Group.ReadWrite.All` for the GitHub identity. To avoid that, create the group yourself and set `users_group_object_id` in `variable.tf`.
+
+The **infra** workflow plans on pull requests, as a comment like bootstrap, and applies on pushes to `main`. It uses the same GitHub variables as bootstrap, except `TFSTATE_SA`. The Key Vault allows public network access, which the security scan reports as critical, like the state storage account.
