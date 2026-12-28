@@ -1,5 +1,10 @@
 # Local .terraform directories
 .terraform/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+tfplan
 
 # .tfstate files
 *.tfstate

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 930" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="title description">
+  <title id="title">Azure infrastructure design</title>
+  <desc id="description">GitHub Actions uses Entra OIDC to run Terraform. Azure Storage holds deployment state, while Foundry and Key Vault reside in the platform resource group. Foundry connects to an existing Databricks workspace.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#52677b"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="930" fill="#fff"/>
+  <text x="35" y="46" font-size="26" font-weight="700" fill="#1f2d3d">Azure infrastructure design</text>
+  <text x="35" y="76" font-size="18" fill="#52677b">Deployment, state and the connection to an existing Databricks workspace</text>
+
+  <rect x="35" y="110" width="270" height="95" rx="10" fill="#eef5ff" stroke="#719ccc" stroke-width="2"/>
+  <text x="55" y="146" font-size="18" font-weight="700" fill="#1f2d3d">GitHub Actions</text>
+  <text x="55" y="173" font-size="18" fill="#44546a">CI and deployment workflows</text>
+
+  <rect x="355" y="110" width="285" height="95" rx="10" fill="#eef5ff" stroke="#719ccc" stroke-width="2"/>
+  <text x="375" y="146" font-size="18" font-weight="700" fill="#1f2d3d">Microsoft Entra ID</text>
+  <text x="375" y="173" font-size="18" fill="#44546a">Deployment identity / OIDC</text>
+
+  <rect x="690" y="110" width="285" height="95" rx="10" fill="#eef5ff" stroke="#719ccc" stroke-width="2"/>
+  <text x="710" y="146" font-size="18" font-weight="700" fill="#1f2d3d">Terraform</text>
+  <text x="710" y="173" font-size="18" fill="#44546a">Three deployment stacks</text>
+
+  <rect x="1025" y="110" width="340" height="95" rx="10" fill="#f3f5f7" stroke="#9aabba" stroke-width="2"/>
+  <text x="1045" y="146" font-size="18" font-weight="700" fill="#1f2d3d">Entra users group</text>
+  <text x="1045" y="173" font-size="18" fill="#44546a">Project access via RBAC</text>
+
+  <path d="M305 158 H355" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M640 158 H690" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="35" y="280" width="355" height="400" rx="12" fill="#f8fbff" stroke="#719ccc" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="55" y="315" font-size="18" font-weight="700" fill="#1f2d3d">azure-tfstate-rg</text>
+  <rect x="55" y="340" width="315" height="215" rx="10" fill="#fff" stroke="#9aabba" stroke-width="2"/>
+  <text x="75" y="375" font-size="17" font-weight="700" fill="#1f2d3d">Azure Storage</text>
+  <text x="75" y="407" font-size="18" fill="#44546a">platformstate1</text>
+  <text x="75" y="437" font-size="18" fill="#44546a">tfstate container</text>
+  <text x="75" y="473" font-size="18" fill="#44546a">Infra state</text>
+  <text x="75" y="505" font-size="18" fill="#44546a">Integration state</text>
+  <text x="55" y="608" font-size="18" fill="#44546a">Bootstrap state: local by default</text>
+
+  <rect x="420" y="280" width="945" height="400" rx="12" fill="#f8fbff" stroke="#719ccc" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="440" y="315" font-size="18" font-weight="700" fill="#1f2d3d">azure-platform-rg</text>
+  <rect x="445" y="340" width="540" height="295" rx="10" fill="#fff" stroke="#719ccc" stroke-width="2"/>
+  <text x="465" y="375" font-size="18" font-weight="700" fill="#1f2d3d">Microsoft Foundry account</text>
+  <text x="465" y="401" font-size="18" fill="#44546a">azure-agent-ais</text>
+  <rect x="465" y="420" width="500" height="190" rx="8" fill="#eef5ff" stroke="#9aabba"/>
+  <text x="485" y="452" font-size="16" font-weight="700" fill="#1f2d3d">Foundry project: azure-agent-proj</text>
+  <text x="485" y="486" font-size="18" fill="#44546a">GPT-5 mini deployment</text>
+  <text x="485" y="515" font-size="18" fill="#44546a">Genie One MCP connection</text>
+  <text x="485" y="544" font-size="18" fill="#44546a">Prompt agent registered separately</text>
+  <text x="485" y="573" font-size="18" fill="#44546a">Foundry Playground</text>
+
+  <rect x="1010" y="340" width="330" height="175" rx="10" fill="#fff" stroke="#719ccc" stroke-width="2"/>
+  <text x="1030" y="375" font-size="18" font-weight="700" fill="#1f2d3d">Azure Key Vault</text>
+  <text x="1030" y="407" font-size="18" fill="#44546a">azure-secrets-kv</text>
+  <text x="1030" y="437" font-size="18" fill="#44546a">Databricks OAuth secret</text>
+  <text x="1030" y="467" font-size="18" fill="#44546a">Read during connection setup</text>
+  <path d="M1010 495 H985" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <path d="M832 205 V245 H210 V280" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M832 245 V280" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M1195 205 V260 H970 V340" fill="none" stroke="#52677b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+
+  <rect x="445" y="760" width="895" height="115" rx="10" fill="#fff8f5" stroke="#e18463" stroke-width="2"/>
+  <text x="465" y="795" font-size="18" font-weight="700" fill="#1f2d3d">Existing Azure Databricks workspace</text>
+  <text x="465" y="828" font-size="18" fill="#44546a">Genie One MCP / service principal / Unity Catalog system-table grants</text>
+  <path d="M715 635 V760" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="730" y="730" font-size="18" fill="#44546a">OAuth connection</text>
+</svg>
